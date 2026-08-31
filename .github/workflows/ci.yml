@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv python install 3.12
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - name: Collect tests
+        run: |
+          pytest_status=0
+          uv run pytest --collect-only || pytest_status=$?
+          [ "$pytest_status" -eq 0 ] || [ "$pytest_status" -eq 5 ]
